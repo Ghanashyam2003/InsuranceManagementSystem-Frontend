@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Insurance Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #F0F4F8; }
+
+    :root {
+      --navy-950:  #060E1E;
+      --navy-900:  #0A1628;
+      --navy-800:  #0F2040;
+      --navy-700:  #152B55;
+      --teal-600:  #0891B2;
+      --teal-500:  #06B6D4;
+      --teal-400:  #22D3EE;
+      --teal-glow: rgba(8,145,178,.22);
+      --sidebar-w: 260px;
+      --toolbar-h: 64px;
+      --text-muted: rgba(255,255,255,.48);
+      --text-side:  rgba(255,255,255,.82);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    /* ── Shell ── */
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ════════════════════════
+       SIDEBAR
+    ════════════════════════ */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, var(--navy-900) 0%, var(--navy-950) 100%);
+      border-right: 1px solid rgba(255,255,255,.06);
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .sidebar::-webkit-scrollbar { display: none; }
+
+    /* Logo */
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 20px;
+      height: var(--toolbar-h);
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      text-decoration: none;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .logo-icon-wrap {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--teal-600), var(--teal-400));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px var(--teal-glow);
+    }
+    .logo-icon-wrap .material-icons { color: #fff; font-size: 20px; }
+    .logo-text { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: -.3px; }
+    .logo-text span { color: var(--teal-400); }
+
+    /* Admin badge under logo text */
+    .logo-badge {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--teal-400);
+      background: rgba(8,145,178,.18);
+      border: 1px solid rgba(34,211,238,.25);
+      border-radius: 4px;
+      padding: 2px 6px;
+      margin-left: 2px;
+      vertical-align: middle;
+    }
+
+    /* Section labels */
+    .nav-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 16px 22px 5px;
+    }
+
+    /* Nav list */
+    .nav-list { list-style: none; padding: 0 10px; }
+    .nav-item a {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      color: var(--text-side);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background .18s, color .18s;
+      position: relative;
+      cursor: pointer;
+    }
+    .nav-item a .material-icons {
+      font-size: 17px;
+      color: var(--text-muted);
+      transition: color .18s;
+      flex-shrink: 0;
+    }
+    .nav-item a:hover { background: rgba(255,255,255,.07); color: #fff; }
+    .nav-item a:hover .material-icons { color: var(--teal-400); }
+
+    /* Active */
+    .nav-item a.active { background: rgba(8,145,178,.18); color: #fff; }
+    .nav-item a.active .material-icons { color: var(--teal-400); }
+    .nav-item a.active::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 20%; height: 60%; width: 3px;
+      background: linear-gradient(180deg, var(--teal-400), var(--teal-600));
+      border-radius: 0 3px 3px 0;
+    }
+
+    /* Divider */
+    .nav-divider {
+      height: 1px;
+      background: rgba(255,255,255,.07);
+      margin: 6px 12px;
+    }
+
+    /* Footer logout */
+    .sidebar-footer { margin-top: auto; padding: 10px 10px 16px; }
+    .sidebar-footer a {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 14px; border-radius: var(--radius-sm);
+      color: rgba(255,100,100,.75); text-decoration: none;
+      font-size: 13.5px; font-weight: 500;
+      transition: background .18s, color .18s; cursor: pointer;
+    }
+    .sidebar-footer a .material-icons { font-size: 19px; color: rgba(255,100,100,.6); }
+    .sidebar-footer a:hover { background: rgba(255,80,80,.1); color: #ff7070; }
+    .sidebar-footer a:hover .material-icons { color: #ff7070; }
+
+    /* ════════════════════════
+       MAIN AREA
+    ════════════════════════ */
+    .main-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Toolbar */
+    .toolbar {
+      height: var(--toolbar-h);
+      background: #fff;
+      display: flex; align-items: center;
+      padding: 0 24px; gap: 12px;
+      border-bottom: 1px solid #E8EDF3;
+      box-shadow: 0 1px 0 #E8EDF3;
+      flex-shrink: 0; z-index: 10;
+    }
+    .toolbar-title { font-size: 15px; font-weight: 600; color: var(--navy-800); letter-spacing: -.2px; }
+    .toolbar-spacer { flex: 1; }
+
+    .toolbar-search {
+      display: flex; align-items: center; gap: 8px;
+      background: #F0F4F8; border: 1px solid #E2E8F0;
+      border-radius: 10px; padding: 7px 14px;
+      color: #94A3B8; font-size: 13px; font-family: inherit;
+      cursor: pointer; transition: border-color .15s;
+    }
+    .toolbar-search:hover { border-color: var(--teal-600); }
+    .toolbar-search .material-icons { font-size: 17px; }
+
+    .icon-btn {
+      width: 38px; height: 38px; border: none; border-radius: 10px;
+      background: #F0F4F8; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; transition: background .15s; color: #64748B;
+    }
+    .icon-btn:hover { background: #E2E8F0; color: var(--navy-800); }
+    .icon-btn .material-icons { font-size: 20px; }
+    .icon-btn .badge {
+      position: absolute; top: 6px; right: 7px;
+      width: 8px; height: 8px;
+      background: var(--teal-500); border-radius: 50%; border: 2px solid #fff;
+    }
+
+    .avatar-btn {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--teal-600), var(--navy-700));
+      border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: #fff;
+      font-family: inherit; letter-spacing: .5px; transition: opacity .15s;
+    }
+    .avatar-btn:hover { opacity: .88; }
+
+    /* Content */
+    .content { flex: 1; overflow-y: auto; padding: 28px; background: #F0F4F8; }
+
+    /* Welcome banner */
+    .welcome-banner {
+      background: linear-gradient(120deg, var(--navy-800) 0%, var(--navy-700) 55%, var(--teal-600) 100%);
+      border-radius: var(--radius-lg);
+      padding: 32px 36px;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 28px; position: relative; overflow: hidden;
+      box-shadow: 0 8px 32px rgba(8,145,178,.20);
+    }
+    .welcome-banner::before {
+      content: ''; position: absolute;
+      right: -40px; top: -40px; width: 220px; height: 220px;
+      background: radial-gradient(circle, rgba(8,145,178,.25) 0%, transparent 70%);
+      border-radius: 50%; pointer-events: none;
+    }
+    .welcome-text h2 { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 6px; letter-spacing: -.3px; }
+    .welcome-text p { font-size: 13.5px; color: rgba(255,255,255,.68); max-width: 400px; line-height: 1.55; }
+    .welcome-cta {
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22);
+      border-radius: var(--radius-sm); color: #fff; font-family: inherit;
+      font-size: 13px; font-weight: 600; padding: 10px 22px;
+      cursor: pointer; backdrop-filter: blur(6px);
+      transition: background .18s; white-space: nowrap;
+    }
+    .welcome-cta:hover { background: rgba(255,255,255,.2); }
+
+    /* Stats */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: 14px; margin-bottom: 28px;
+    }
+    .stat-card {
+      background: #fff; border-radius: var(--radius-md);
+      padding: 18px 20px; box-shadow: 0 1px 4px rgba(10,22,40,.06);
+      border: 1px solid #E8EDF3;
+      display: flex; flex-direction: column; gap: 10px;
+      transition: box-shadow .18s, transform .18s;
+    }
+    .stat-card:hover { box-shadow: 0 6px 20px rgba(10,22,40,.10); transform: translateY(-2px); }
+    .stat-card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .stat-label { font-size: 11px; font-weight: 600; color: #94A3B8; text-transform: uppercase; letter-spacing: .6px; }
+    .stat-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .stat-icon .material-icons { font-size: 17px; }
+    .stat-icon.teal  { background: rgba(8,145,178,.10);  color: var(--teal-600); }
+    .stat-icon.navy  { background: rgba(10,22,40,.08);   color: var(--navy-700); }
+    .stat-icon.green { background: rgba(16,185,129,.10); color: #059669; }
+    .stat-icon.amber { background: rgba(245,158,11,.10); color: #D97706; }
+    .stat-icon.purple{ background: rgba(139,92,246,.10); color: #7C3AED; }
+    .stat-value { font-size: 24px; font-weight: 700; color: var(--navy-800); letter-spacing: -.5px; line-height: 1; }
+
+    /* Router area */
+    .router-area {
+      background: #fff; border-radius: var(--radius-md); min-height: 220px;
+      border: 2px dashed #DDE4EE;
+      display: flex; align-items: center; justify-content: center;
+      color: #94A3B8; font-size: 14px; font-weight: 500; gap: 8px;
+    }
+    .router-area .material-icons { font-size: 22px; opacity: .5; }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ══════════ SIDEBAR ══════════ -->
+  <aside class="sidebar">
+
+    <a class="sidebar-logo">
+      <div class="logo-icon-wrap">
+        <span class="material-icons">admin_panel_settings</span>
+      </div>
+      <div>
+        <span class="logo-text">Insurance <span>Pro</span></span><br/>
+        <span class="logo-badge">Admin</span>
+      </div>
+    </a>
+
+    <!-- Dashboard -->
+    <span class="nav-label">Overview</span>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a class="active">
+          <span class="material-icons">dashboard</span>
+          Dashboard
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-divider"></div>
+
+    <!-- Customers -->
+    <span class="nav-label">Customers</span>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">groups</span>
+          Customer List
+        </a>
+      </li>
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">verified_user</span>
+          KYC Verification
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-divider"></div>
+
+    <!-- Agents -->
+    <span class="nav-label">Agents</span>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">badge</span>
+          Agent List
+        </a>
+      </li>
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">currency_rupee</span>
+          Commission Management
+        </a>
+      </li>
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">leaderboard</span>
+          Agent Performance
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-divider"></div>
+
+    <!-- Products -->
+    <span class="nav-label">Insurance Products</span>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">health_and_safety</span>
+          Product List
+        </a>
+      </li>
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">price_change</span>
+          Product Premium Rate
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-divider"></div>
+
+    <!-- Quotes -->
+    <span class="nav-label">Quotes</span>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">request_quote</span>
+          Quote List
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-divider"></div>
+
+    <!-- Policies -->
+    <span class="nav-label">Policies</span>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">policy</span>
+          Policy List
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-divider"></div>
+
+    <!-- Premiums -->
+    <span class="nav-label">Premiums</span>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">payments</span>
+          Premium Filter
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-divider"></div>
+
+    <!-- Payments -->
+    <span class="nav-label">Payments</span>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">receipt_long</span>
+          Payment History
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-divider"></div>
+
+    <!-- Claims -->
+    <span class="nav-label">Claims</span>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">fact_check</span>
+          Claim List
+        </a>
+      </li>
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">gavel</span>
+          Claim Settlement
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-divider"></div>
+
+    <!-- Documents -->
+    <span class="nav-label">Documents</span>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">perm_contact_calendar</span>
+          Customer Documents
+        </a>
+      </li>
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">folder_special</span>
+          Policy Documents
+        </a>
+      </li>
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">folder_open</span>
+          Claim Documents
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-divider"></div>
+
+    <!-- Reports -->
+    <span class="nav-label">Reports</span>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">summarize</span>
+          Policy Report
+        </a>
+      </li>
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">bar_chart</span>
+          Premium Report
+        </a>
+      </li>
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">analytics</span>
+          Claim Report
+        </a>
+      </li>
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">people_alt</span>
+          Agent Report
+        </a>
+      </li>
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">trending_up</span>
+          Revenue Report
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-divider"></div>
+
+    <!-- Support -->
+    <span class="nav-label">Support</span>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a>
+          <span class="material-icons">support_agent</span>
+          Support Ticket
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a>
+        <span class="material-icons">logout</span>
+        Logout
+      </a>
+    </div>
+
+  </aside>
+
+  <!-- ══════════ MAIN AREA ══════════ -->
+  <div class="main-area">
+
+    <header class="toolbar">
+      <span class="toolbar-title">Insurance Management System – Admin</span>
+      <span class="toolbar-spacer"></span>
+
+      <div class="toolbar-search">
+        <span class="material-icons">search</span>
+        Search anything…
+      </div>
+
+      <button class="icon-btn">
+        <span class="material-icons">notifications</span>
+        <span class="badge"></span>
+      </button>
+      <button class="icon-btn">
+        <span class="material-icons">settings</span>
+      </button>
+      <button class="avatar-btn">AD</button>
+    </header>
+
+    <main class="content">
+
+      <div class="welcome-banner">
+        <div class="welcome-text">
+          <h2>Welcome, Admin 👋</h2>
+          <p>Full control over customers, agents, policies, claims, and reports — all from one dashboard.</p>
+        </div>
+        <button class="welcome-cta">View Reports →</button>
+      </div>
+
+      <!-- 5 stat cards for admin overview -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <span class="stat-label">Customers</span>
+            <div class="stat-icon navy"><span class="material-icons">groups</span></div>
+          </div>
+          <div class="stat-value">1,240</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <span class="stat-label">Agents</span>
+            <div class="stat-icon teal"><span class="material-icons">badge</span></div>
+          </div>
+          <div class="stat-value">86</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <span class="stat-label">Active Policies</span>
+            <div class="stat-icon green"><span class="material-icons">policy</span></div>
+          </div>
+          <div class="stat-value">934</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <span class="stat-label">Open Claims</span>
+            <div class="stat-icon amber"><span class="material-icons">fact_check</span></div>
+          </div>
+          <div class="stat-value">57</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <span class="stat-label">Revenue</span>
+            <div class="stat-icon purple"><span class="material-icons">trending_up</span></div>
+          </div>
+          <div class="stat-value">₹4.2M</div>
+        </div>
+      </div>
+
+      <div class="router-area">
+        <span class="material-icons">account_tree</span>
+        &lt;router-outlet&gt; — page content loads here
+      </div>
+
+    </main>
+  </div>
+
+</div>
+
+</body>
+</html>

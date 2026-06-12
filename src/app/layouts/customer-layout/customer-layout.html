@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Insurance Pro – Layout</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #F0F4F8; }
+
+    /* ── Tokens ── */
+    :root {
+      --navy-950:  #060E1E;
+      --navy-900:  #0A1628;
+      --navy-800:  #0F2040;
+      --navy-700:  #152B55;
+      --teal-600:  #0891B2;
+      --teal-500:  #06B6D4;
+      --teal-400:  #22D3EE;
+      --teal-glow: rgba(8,145,178,.22);
+      --sidebar-w: 260px;
+      --toolbar-h: 64px;
+      --text-muted: rgba(255,255,255,.52);
+      --text-side:  rgba(255,255,255,.82);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    /* ════════════════════════════════════
+       LAYOUT SHELL
+    ════════════════════════════════════ */
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ════════════════════════════════════
+       SIDEBAR
+    ════════════════════════════════════ */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, var(--navy-900) 0%, var(--navy-950) 100%);
+      border-right: 1px solid rgba(255,255,255,.06);
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .sidebar::-webkit-scrollbar { display: none; }
+
+    /* Logo */
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 20px;
+      height: var(--toolbar-h);
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .logo-icon-wrap {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--teal-600), var(--teal-400));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px var(--teal-glow);
+    }
+    .logo-icon-wrap .material-icons { color: #fff; font-size: 20px; }
+    .logo-text {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -.3px;
+    }
+    .logo-text span { color: var(--teal-400); }
+
+    /* Nav section label */
+    .nav-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 22px 22px 8px;
+    }
+
+    /* Nav list */
+    .nav-list {
+      list-style: none;
+      padding: 0 10px;
+    }
+    .nav-item a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      color: var(--text-side);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background .18s, color .18s;
+      position: relative;
+    }
+    .nav-item a .material-icons {
+      font-size: 19px;
+      color: var(--text-muted);
+      transition: color .18s;
+      flex-shrink: 0;
+    }
+    .nav-item a:hover {
+      background: rgba(255,255,255,.07);
+      color: #fff;
+    }
+    .nav-item a:hover .material-icons { color: var(--teal-400); }
+
+    /* Active state — signature element */
+    .nav-item a.active {
+      background: rgba(8,145,178,.18);
+      color: #fff;
+    }
+    .nav-item a.active .material-icons { color: var(--teal-400); }
+    .nav-item a.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 20%;
+      height: 60%;
+      width: 3px;
+      background: linear-gradient(180deg, var(--teal-400), var(--teal-600));
+      border-radius: 0 3px 3px 0;
+    }
+
+    /* Divider */
+    .nav-divider {
+      height: 1px;
+      background: rgba(255,255,255,.07);
+      margin: 10px 12px;
+    }
+
+    /* Logout at bottom */
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 10px 10px 16px;
+    }
+    .sidebar-footer a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      color: rgba(255,100,100,.75);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background .18s, color .18s;
+    }
+    .sidebar-footer a .material-icons { font-size: 19px; color: rgba(255,100,100,.6); }
+    .sidebar-footer a:hover { background: rgba(255,80,80,.1); color: #ff7070; }
+    .sidebar-footer a:hover .material-icons { color: #ff7070; }
+
+    /* ════════════════════════════════════
+       MAIN AREA
+    ════════════════════════════════════ */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Toolbar ── */
+    .toolbar {
+      height: var(--toolbar-h);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 12px;
+      border-bottom: 1px solid #E8EDF3;
+      box-shadow: 0 1px 0 #E8EDF3;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+    .toolbar-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--navy-800);
+      letter-spacing: -.2px;
+    }
+    .toolbar-spacer { flex: 1; }
+
+    /* Search bar */
+    .toolbar-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #F0F4F8;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 7px 14px;
+      color: #94A3B8;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color .15s;
+    }
+    .toolbar-search:hover { border-color: var(--teal-600); }
+    .toolbar-search .material-icons { font-size: 17px; }
+
+    /* Icon buttons */
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 10px;
+      background: #F0F4F8;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: background .15s;
+      color: #64748B;
+    }
+    .icon-btn:hover { background: #E2E8F0; color: var(--navy-800); }
+    .icon-btn .material-icons { font-size: 20px; }
+
+    /* Notification badge */
+    .icon-btn .badge {
+      position: absolute;
+      top: 6px; right: 7px;
+      width: 8px; height: 8px;
+      background: var(--teal-500);
+      border-radius: 50%;
+      border: 2px solid #fff;
+    }
+
+    /* Avatar */
+    .avatar-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--teal-600), var(--navy-700));
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      font-family: inherit;
+      letter-spacing: .5px;
+      transition: opacity .15s;
+    }
+    .avatar-btn:hover { opacity: .88; }
+
+    /* ── Content ── */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px;
+      background: #F0F4F8;
+    }
+
+    /* Welcome banner */
+    .welcome-banner {
+      background: linear-gradient(120deg, var(--navy-800) 0%, var(--navy-700) 55%, var(--teal-600) 100%);
+      border-radius: var(--radius-lg);
+      padding: 32px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(8,145,178,.20);
+    }
+    .welcome-banner::before {
+      content: '';
+      position: absolute;
+      right: -40px; top: -40px;
+      width: 220px; height: 220px;
+      background: radial-gradient(circle, rgba(8,145,178,.25) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .welcome-text h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+      letter-spacing: -.3px;
+    }
+    .welcome-text p {
+      font-size: 13.5px;
+      color: rgba(255,255,255,.68);
+      max-width: 380px;
+      line-height: 1.55;
+    }
+    .welcome-cta {
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 22px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background .18s;
+      white-space: nowrap;
+    }
+    .welcome-cta:hover { background: rgba(255,255,255,.2); }
+
+    /* Quick-stat cards */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      box-shadow: 0 1px 4px rgba(10,22,40,.06);
+      border: 1px solid #E8EDF3;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: box-shadow .18s, transform .18s;
+    }
+    .stat-card:hover { box-shadow: 0 6px 20px rgba(10,22,40,.10); transform: translateY(-2px); }
+    .stat-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #94A3B8;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+    }
+    .stat-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stat-icon .material-icons { font-size: 18px; }
+    .stat-icon.teal  { background: rgba(8,145,178,.10); color: var(--teal-600); }
+    .stat-icon.navy  { background: rgba(10,22,40,.08);  color: var(--navy-700); }
+    .stat-icon.green { background: rgba(16,185,129,.10); color: #059669; }
+    .stat-icon.amber { background: rgba(245,158,11,.10); color: #D97706; }
+    .stat-value {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--navy-800);
+      letter-spacing: -.5px;
+      line-height: 1;
+    }
+    .stat-trend {
+      font-size: 12px;
+      font-weight: 500;
+      color: #94A3B8;
+    }
+    .stat-trend .up   { color: #059669; }
+    .stat-trend .down { color: #EF4444; }
+
+    /* Router outlet placeholder */
+    .router-area {
+      background: #fff;
+      border-radius: var(--radius-md);
+      min-height: 220px;
+      border: 2px dashed #DDE4EE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94A3B8;
+      font-size: 14px;
+      font-weight: 500;
+      gap: 8px;
+    }
+    .router-area .material-icons { font-size: 22px; opacity: .5; }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ══════════ SIDEBAR ══════════ -->
+  <aside class="sidebar">
+    <a class="sidebar-logo" href="#">
+      <div class="logo-icon-wrap">
+        <span class="material-icons">shield</span>
+      </div>
+      <span class="logo-text">Insurance <span>Pro</span></span>
+    </a>
+
+    <span class="nav-label">Main Menu</span>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a href="#" class="active">
+          <span class="material-icons">dashboard</span>
+          Dashboard
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="#">
+          <span class="material-icons">person</span>
+          My Profile
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="#">
+          <span class="material-icons">health_and_safety</span>
+          Insurance Products
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="#">
+          <span class="material-icons">request_quote</span>
+          Quotes
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-divider"></div>
+    <span class="nav-label">Management</span>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a href="#">
+          <span class="material-icons">policy</span>
+          Policies
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="#">
+          <span class="material-icons">payments</span>
+          Premiums
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="#">
+          <span class="material-icons">description</span>
+          Claims
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="#">
+          <span class="material-icons">folder</span>
+          Documents
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-divider"></div>
+    <span class="nav-label">Help</span>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a href="#">
+          <span class="material-icons">support_agent</span>
+          Support Ticket
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="#">
+        <span class="material-icons">logout</span>
+        Logout
+      </a>
+    </div>
+  </aside>
+
+  <!-- ══════════ MAIN AREA ══════════ -->
+  <div class="main-area">
+
+    <!-- Toolbar -->
+    <header class="toolbar">
+      <span class="toolbar-title">Insurance Management System</span>
+      <span class="toolbar-spacer"></span>
+
+      <div class="toolbar-search">
+        <span class="material-icons">search</span>
+        Search anything…
+      </div>
+
+      <button class="icon-btn">
+        <span class="material-icons">notifications</span>
+        <span class="badge"></span>
+      </button>
+      <button class="icon-btn">
+        <span class="material-icons">help_outline</span>
+      </button>
+      <button class="avatar-btn">RK</button>
+    </header>
+
+    <!-- Scrollable content -->
+    <main class="content">
+
+      <!-- Welcome banner -->
+      <div class="welcome-banner">
+        <div class="welcome-text">
+          <h2>Welcome back, Rahul 👋</h2>
+          <p>Manage your policies, track claims, and review premiums — all from one place.</p>
+        </div>
+        <button class="welcome-cta">View My Policies →</button>
+      </div>
+
+      <!-- Stats row -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <span class="stat-label">Active Policies</span>
+            <div class="stat-icon navy"><span class="material-icons">policy</span></div>
+          </div>
+          <div class="stat-value">12</div>
+          <div class="stat-trend"><span class="up">↑ 2</span> from last month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <span class="stat-label">Open Claims</span>
+            <div class="stat-icon amber"><span class="material-icons">description</span></div>
+          </div>
+          <div class="stat-value">3</div>
+          <div class="stat-trend"><span class="down">↓ 1</span> resolved this week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <span class="stat-label">Premium Due</span>
+            <div class="stat-icon teal"><span class="material-icons">payments</span></div>
+          </div>
+          <div class="stat-value">₹4,200</div>
+          <div class="stat-trend">Due on <strong>Jul 1</strong></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <span class="stat-label">Quotes Pending</span>
+            <div class="stat-icon green"><span class="material-icons">request_quote</span></div>
+          </div>
+          <div class="stat-value">5</div>
+          <div class="stat-trend"><span class="up">↑ 2</span> new today</div>
+        </div>
+      </div>
+
+      <!-- Router outlet -->
+    <div class="router-area">
+  <router-outlet></router-outlet>
+</div>
+
+    </main>
+  </div><!-- /main-area -->
+
+</div><!-- /app-shell -->
+
+</body>
+</html>
